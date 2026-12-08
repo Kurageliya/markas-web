@@ -11,13 +11,15 @@
   const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   const singkat = (d) => `${d.getDate()} ${BULAN[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
 
+  // Selisih hari kalender (dibanding tengah malam waktu lokal), bukan blok 24 jam.
   function sejak(tgl) {
-    const hari = Math.floor((Date.now() - tgl.getTime()) / 86400000);
+    const tengahMalam = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const hari = Math.round((tengahMalam(new Date()) - tengahMalam(tgl)) / 86400000);
     if (hari <= 0) return "hari ini";
     if (hari === 1) return "kemarin";
     if (hari < 7) return `${hari} hari lalu`;
     if (hari < 30) return `${Math.floor(hari / 7)} minggu lalu`;
-    if (hari < 365) return `${Math.floor(hari / 30)} bulan lalu`;
+    if (hari < 365) return `${Math.min(11, Math.max(1, Math.floor(hari / 30)))} bulan lalu`;
     return `${Math.floor(hari / 365)} tahun lalu`;
   }
 
@@ -25,22 +27,46 @@
     return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
   }
 
+  const SVG = "http://www.w3.org/2000/svg";
   function ikon(id) {
-    return `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVG, "use");
+    use.setAttribute("href", `#${id}`);
+    svg.append(use);
+    return svg;
   }
 
   function tombolRepo(w) {
+    if (!w.repo) return document.createTextNode("");
     if (w.privat) {
-      return `<span class="repo-privat">${ikon("i-gembok")} Repo privat</span>`;
+      const span = document.createElement("span");
+      span.className = "repo-privat";
+      span.append(ikon("i-gembok"), " Repo privat");
+      return span;
     }
-    const url = `https://github.com/${M.github}/${w.repo}`;
-    return `<a class="plat-kecil" href="${url}" target="_blank" rel="noopener" aria-label="Repo ${w.nama} di GitHub">${ikon("i-kode")} Repo</a>`;
+    const a = document.createElement("a");
+    a.className = "plat-kecil";
+    a.href = `https://github.com/${M.github}/${w.repo}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("aria-label", `Repo ${w.nama} di GitHub`);
+    a.append(ikon("i-kode"), " Repo");
+    return a;
+  }
+
+  function el(tag, kelas, teks) {
+    const e = document.createElement(tag);
+    if (kelas) e.className = kelas;
+    if (teks != null) e.textContent = teks;
+    return e;
   }
 
   // ---------- papan atas ----------
   const daftar = $("[data-daftar]");
   const cetakan = $("#t-baris");
-  const baris = new Map();
+  const barisWeb = [];   // { w, li } untuk papan atas
+  const barisLaci = [];  // { w, li } untuk laci
 
   for (const w of M.web) {
     const li = cetakan.content.firstElementChild.cloneNode(true);
@@ -49,59 +75,55 @@
       foto.src = w.foto;
       foto.alt = `Tampilan depan ${w.nama}`;
     } else {
-      foto.replaceWith(Object.assign(document.createElement("span"), { className: "pasfoto pasfoto-kosong" }));
+      foto.replaceWith(el("span", "pasfoto pasfoto-kosong"));
     }
     const plat = $(".plat", li);
     plat.href = w.url;
     plat.setAttribute("aria-label", `Buka ${w.nama} (${alamatPendek(w.url)})`);
     $(".plat-nama", plat).textContent = w.nama;
-    $(".plat-alamat span", plat).textContent = alamatPendek(w.url);
-    $(".ket-catatan", li).textContent = w.catatan;
-    $(".aksi", li).innerHTML = tombolRepo(w);
+    // Alamat lengkap, boleh patah setelah "/" supaya tidak terpotong di ponsel.
+    const alamat = $(".plat-alamat span", plat);
+    alamatPendek(w.url).split("/").forEach((bagian, i) => {
+      if (i) alamat.append("/", document.createElement("wbr"));
+      alamat.append(bagian);
+    });
+    $(".ket-catatan", li).textContent = w.catatan || "";
+    $(".aksi", li).append(tombolRepo(w));
     daftar.append(li);
-    baris.set(w.repo, { w, li });
+    barisWeb.push({ w, li });
   }
 
   // ---------- laci ----------
   const laci = $("[data-laci]");
   for (const w of M.belakangLayar || []) {
-    const li = document.createElement("li");
-    li.className = "laci-item";
-    li.innerHTML = `
-      <span class="label-laci"></span>
-      <p class="laci-catatan"></p>
-      <p class="laci-meta"><span class="laci-jenis"></span><span class="ket-tanggal"></span></p>
-      <div class="aksi">${tombolRepo(w)}</div>`;
-    $(".label-laci", li).textContent = w.nama;
-    $(".laci-catatan", li).textContent = w.catatan;
-    $(".laci-jenis", li).textContent = w.jenis;
+    const li = el("li", "laci-item");
+    const meta = el("p", "laci-meta");
+    meta.append(el("span", "laci-jenis", w.jenis || ""), el("span", "ket-tanggal"));
+    const aksi = el("div", "aksi");
+    aksi.append(tombolRepo(w));
+    li.append(el("span", "label-laci", w.nama), el("p", "laci-catatan", w.catatan || ""), meta, aksi);
     laci.append(li);
-    baris.set(w.repo, { w, li });
+    barisLaci.push({ w, li });
   }
 
   // ---------- tanggal ----------
   function pasangTanggal(peta, dariGitHub) {
-    let adaCadangan = false;
-    for (const { w, li } of baris.values()) {
-      const el = $(".ket-tanggal", li);
-      const live = peta && peta[w.repo.toLowerCase()];
+    for (const { w, li } of [...barisWeb, ...barisLaci]) {
+      const elTgl = $(".ket-tanggal", li);
+      const live = peta && peta[(w.repo || "").toLowerCase()];
       const iso = live || w.diperbarui;
-      if (!iso) continue;
+      if (!elTgl || !iso) continue;
       const d = new Date(live ? iso : `${iso}T12:00:00`);
       if (Number.isNaN(d.getTime())) continue;
-      if (!live) adaCadangan = true;
-      el.textContent = `diperbarui ${sejak(d)}`;
-      el.title = live ? `Push terakhir ${singkat(d)} (dari GitHub)` : `Catatan ${singkat(d)}`;
-      el.classList.toggle("cadangan", !live && !!w.privat);
+      elTgl.textContent = `diperbarui ${sejak(d)}`;
+      elTgl.title = live ? `Push terakhir ${singkat(d)} (dari GitHub)` : `Catatan ${singkat(d)}`;
+      elTgl.classList.toggle("cadangan", !live && !!w.privat);
     }
     const kaki = $("[data-catatan-tanggal]");
+    kaki.hidden = dariGitHub;
     if (!dariGitHub) {
-      kaki.hidden = false;
       kaki.textContent = "GitHub lagi nggak bisa ditanya (offline atau kena batas), jadi tanggalnya pakai catatan terakhir.";
-    } else {
-      kaki.hidden = true;
     }
-    return adaCadangan;
   }
 
   function bacaSimpanan() {
@@ -136,8 +158,10 @@
   }
 
   // ---------- status online ----------
-  const ringkas = $("[data-ringkas]");
+  const ringkas = $("[data-ringkas]");      // live: hanya diisi kalau sudah selesai
+  const kemajuan = $("[data-kemajuan]");    // tidak live: hitungan 1/7, 2/7, …
   const tombolUlang = $("[data-cek-ulang]");
+  let sedangAbsen = false;
 
   function setStatus(li, status, nama) {
     li.dataset.status = status;
@@ -146,14 +170,24 @@
     $(".rel", li).setAttribute("aria-label", `Status ${nama}: ${teks}`);
   }
 
-  async function cek(w) {
+  // Gambar kecil di web itu: cuma kebuka kalau webnya benar-benar ada (bukan 404/500).
+  function cekGambar(src) {
+    return new Promise((selesai) => {
+      const img = new Image();
+      const t = setTimeout(() => { img.src = ""; selesai(false); }, BATAS_CEK);
+      img.onload = () => { clearTimeout(t); selesai(true); };
+      img.onerror = () => { clearTimeout(t); selesai(false); };
+      img.src = src;
+    });
+  }
+
+  // Tanpa gambar: minta halamannya lewat CORS dan lihat status HTTP-nya.
+  async function cekHalaman(url) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), BATAS_CEK);
     try {
-      // no-cors: jawaban apa pun (meski buram) berarti servernya menjawab.
-      const sep = w.url.includes("?") ? "&" : "?";
-      await fetch(`${w.url}${sep}cek=${Date.now()}`, { mode: "no-cors", cache: "no-store", signal: ctl.signal });
-      return true;
+      const r = await fetch(url, { method: "HEAD", mode: "cors", cache: "no-store", signal: ctl.signal });
+      return r.ok;
     } catch (_) {
       return false;
     } finally {
@@ -161,33 +195,47 @@
     }
   }
 
-  function tulisRingkas(selesai, ada, total) {
-    if (selesai < total) {
-      ringkas.textContent = `Lagi absen satu-satu… ${selesai}/${total}`;
-    } else if (ada === total) {
+  function cek(w) {
+    const sep = (u) => (u.includes("?") ? "&" : "?");
+    if (w.cek) {
+      const src = new URL(w.cek, w.url).href;
+      return cekGambar(`${src}${sep(src)}cek=${Date.now()}`);
+    }
+    return cekHalaman(w.url);
+  }
+
+  function tulisRingkas(ada, total) {
+    if (ada === total) {
       ringkas.textContent = `Semua ${total} web lagi ada di tempat.`;
     } else if (ada === 0) {
       ringkas.textContent = navigator.onLine === false
         ? "Kamu lagi offline, jadi semua kelihatan keluar."
-        : `Nggak ada satu pun yang jawab. Coba absen ulang sebentar lagi.`;
+        : "Nggak ada satu pun yang jawab. Coba absen ulang sebentar lagi.";
     } else {
       ringkas.textContent = `${ada} dari ${total} web lagi ada di tempat.`;
     }
   }
 
   async function absen() {
-    tombolUlang.disabled = true;
-    const isi = M.web.map((w) => baris.get(w.repo));
+    if (sedangAbsen) return;
+    sedangAbsen = true;
+    tombolUlang.setAttribute("aria-disabled", "true");
+    const total = barisWeb.length;
     let selesai = 0, ada = 0;
-    for (const { w, li } of isi) setStatus(li, "cek", w.nama);
-    tulisRingkas(0, 0, isi.length);
-    await Promise.all(isi.map(async ({ w, li }) => {
+    for (const { w, li } of barisWeb) setStatus(li, "cek", w.nama);
+    ringkas.textContent = "";
+    kemajuan.hidden = false;
+    kemajuan.textContent = `Lagi absen satu-satu… 0/${total}`;
+    await Promise.all(barisWeb.map(async ({ w, li }) => {
       const ok = await cek(w);
       selesai++; if (ok) ada++;
       setStatus(li, ok ? "ada" : "keluar", w.nama);
-      tulisRingkas(selesai, ada, isi.length);
+      kemajuan.textContent = `Lagi absen satu-satu… ${selesai}/${total}`;
     }));
-    tombolUlang.disabled = false;
+    kemajuan.hidden = true;
+    tulisRingkas(ada, total);
+    tombolUlang.removeAttribute("aria-disabled");
+    sedangAbsen = false;
   }
 
   tombolUlang.addEventListener("click", absen);
@@ -197,7 +245,7 @@
   for (let i = 0; i < 12; i++) {
     const a = (i * 30 * Math.PI) / 180;
     const p = i % 3 === 0 ? 31 : 34;
-    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    const l = document.createElementNS(SVG, "line");
     l.setAttribute("x1", 50 + Math.sin(a) * p);
     l.setAttribute("y1", 50 - Math.cos(a) * p);
     l.setAttribute("x2", 50 + Math.sin(a) * 38);
@@ -206,6 +254,8 @@
     strip.append(l);
   }
   const jarum = { j: $("[data-j]"), m: $("[data-m]"), d: $("[data-d]") };
+  const jam = $("[data-jam]");
+  const kal = { hari: $("[data-hari]"), tgl: $("[data-tgl]"), bln: $("[data-bln]") };
   const tenang = matchMedia("(prefers-reduced-motion: reduce)");
 
   function putar() {
@@ -214,10 +264,10 @@
     jarum.j.setAttribute("transform", `rotate(${h * 30} 50 50)`);
     jarum.m.setAttribute("transform", `rotate(${m * 6} 50 50)`);
     jarum.d.setAttribute("transform", `rotate(${s * 6} 50 50)`);
-    $("[data-jam]").setAttribute("aria-label", `Jam dinding, pukul ${String(n.getHours()).padStart(2, "0")}.${String(n.getMinutes()).padStart(2, "0")}`);
-    $("[data-hari]").textContent = HARI[n.getDay()];
-    $("[data-tgl]").textContent = n.getDate();
-    $("[data-bln]").textContent = BULAN[n.getMonth()];
+    jam.setAttribute("aria-label", `Jam dinding, pukul ${String(n.getHours()).padStart(2, "0")}.${String(n.getMinutes()).padStart(2, "0")}`);
+    kal.hari.textContent = HARI[n.getDay()];
+    kal.tgl.textContent = n.getDate();
+    kal.bln.textContent = BULAN[n.getMonth()];
   }
   putar();
   let detak = null;

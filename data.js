@@ -5,6 +5,10 @@
 //   url         alamat webnya (dicek online/tidak dari browser)
 //   catatan     keterangan singkat, ditulis kayak coretan spidol
 //   foto        tangkapan layar 3:4 di folder foto/ (boleh dikosongkan)
+//   cek         (opsional) gambar kecil yang pasti ada di web itu, relatif ke url.
+//               Dimuat sebagai <img>: kebuka = ADA, gagal/kelamaan = KELUAR.
+//               Tanpa cek: halamannya diminta langsung (perlu header CORS,
+//               GitHub Pages dan Vercel sudah punya) dan harus jawab 2xx.
 //   privat      true kalau repo-nya privat: tombol repo disembunyikan
 //   diperbarui  tanggal cadangan (YYYY-MM-DD) kalau GitHub tidak bisa ditanya,
 //               atau repo-nya privat sehingga tidak muncul di API publik
@@ -19,6 +23,7 @@ window.MARKAS = {
       url: "https://akai-ito-booth.vercel.app/",
       catatan: "Photobooth berdua di browser, sejauh apa pun",
       foto: "foto/akai-ito.jpg",
+      cek: "aset/elemen/arcade/kecil/koin.webp",
       diperbarui: "2026-12-08",
     },
     {
@@ -27,6 +32,7 @@ window.MARKAS = {
       url: "https://kurageliya.github.io/",
       catatan: "Website profil, dari senja sampai lampu desa nyala",
       foto: "foto/profil.jpg",
+      cek: "img/ikon.svg",
       diperbarui: "2026-12-05",
     },
     {
@@ -35,6 +41,7 @@ window.MARKAS = {
       url: "https://satu-film-lagi.vercel.app/",
       catatan: "Daftar tontonan bergaya berkas produksi anime",
       foto: "foto/satu-film-lagi.jpg",
+      cek: "img/manik.svg",
       diperbarui: "2026-12-03",
     },
     {
@@ -51,6 +58,7 @@ window.MARKAS = {
       url: "https://kurageliya.github.io/mugiwara/",
       catatan: "Fan page kru Topi Jerami (One Piece)",
       foto: "foto/mugiwara.jpg",
+      cek: "assets/favicon.svg",
       diperbarui: "2026-11-28",
     },
     {
@@ -67,6 +75,7 @@ window.MARKAS = {
       url: "https://web-storeage.vercel.app/",
       catatan: "Kasir & gudang toko besi, proyek iseng biar nggak gabut",
       foto: "foto/web-storeage.jpg",
+      cek: "favicon.svg",
       privat: true,
       diperbarui: "2026-08-06",
     },
