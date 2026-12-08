@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markas Web-ku</title>
+<meta name="description" content="Papan keberadaan semua web kecil Rijal: link, lagi online atau tidak, kapan terakhir diperbarui, dan repo-nya.">
+<meta name="theme-color" content="#c5d8c9">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="preload" href="font/sofia-sans-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+
+<svg width="0" height="0" class="tak-tampak" aria-hidden="true">
+  <symbol id="i-keluar" viewBox="0 0 16 16"><path d="M5.5 3.5h7v7M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-kode" viewBox="0 0 16 16"><path d="M5.5 4 1.8 8l3.7 4M10.5 4l3.7 4-3.7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gembok" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-ulang" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="dinding">
+
+  <header class="kepala">
+    <div class="kalender" aria-label="Tanggal hari ini">
+      <span class="kalender-hari" data-hari>Senin</span>
+      <span class="kalender-tgl" data-tgl>1</span>
+      <span class="kalender-bln" data-bln>Januari</span>
+    </div>
+    <svg class="jam" viewBox="0 0 100 100" role="img" aria-label="Jam dinding" data-jam>
+      <circle cx="50" cy="50" r="47" class="jam-bingkai"/>
+      <circle cx="50" cy="50" r="41" class="jam-muka"/>
+      <g class="jam-strip" data-strip></g>
+      <line x1="50" y1="50" x2="50" y2="27" class="jam-jarum jam-j" data-j/>
+      <line x1="50" y1="50" x2="50" y2="18" class="jam-jarum jam-m" data-m/>
+      <line x1="50" y1="56" x2="50" y2="15" class="jam-jarum jam-d" data-d/>
+      <circle cx="50" cy="50" r="3" class="jam-poros"/>
+    </svg>
+  </header>
+
+  <main class="papan" aria-labelledby="judul">
+    <div class="papan-muka">
+
+      <div class="papan-kepala">
+        <h1 id="judul">Markas Web-ku <span>papan keberadaan</span></h1>
+        <p class="papan-pemilik">Semua web kecil buatan <a href="https://kurageliya.github.io/">Rijal</a>, satu papan. Pin hijau berarti webnya lagi ada di tempat.</p>
+      </div>
+
+      <div class="papan-ringkas">
+        <p class="spidol" data-kemajuan>Lagi absen satu-satu…</p>
+        <p class="spidol" data-ringkas aria-live="polite"></p>
+        <button type="button" class="plat-kecil" data-cek-ulang>
+          <svg aria-hidden="true"><use href="#i-ulang"/></svg> Absen ulang
+        </button>
+      </div>
+
+      <div class="kolom-kepala" aria-hidden="true">
+        <span>Nama</span>
+        <span class="kolom-pin"><b>Ada</b><b>Keluar</b></span>
+        <span>Keterangan</span>
+      </div>
+
+      <ul class="baris-baris" data-daftar></ul>
+
+      <p class="catatan-kaki" data-catatan-tanggal hidden></p>
+    </div>
+  </main>
+
+  <section class="laci" aria-labelledby="judul-laci">
+    <h2 id="judul-laci">Kerja di belakang layar</h2>
+    <p class="laci-sub">Yang nggak punya website.</p>
+    <ul class="laci-isi" data-laci></ul>
+  </section>
+
+  <footer class="kaki">
+    <p>Status dicek langsung dari browser kamu, tanggal diambil dari <a href="https://github.com/Kurageliya">GitHub Kurageliya</a>.</p>
+  </footer>
+
+</div>
+
+<template id="t-baris">
+  <li class="baris" data-status="cek">
+    <img class="pasfoto" alt="" width="150" height="200" loading="lazy" decoding="async">
+    <a class="plat" target="_blank" rel="noopener">
+      <span class="plat-nama"></span>
+      <span class="plat-alamat"><span></span><svg aria-hidden="true"><use href="#i-keluar"/></svg></span>
+    </a>
+    <div class="rel" role="img">
+      <span class="rel-slot rel-ada">Ada</span>
+      <span class="rel-slot rel-keluar">Keluar</span>
+      <span class="pin" aria-hidden="true"></span>
+    </div>
+    <div class="ket">
+      <p class="ket-catatan spidol"></p>
+      <p class="ket-meta">
+        <span class="ket-status" data-teks-status>Lagi dicek…</span>
+        <span class="ket-tanggal"></span>
+      </p>
+    </div>
+    <div class="aksi"></div>
+  </li>
+</template>
+
+<script src="data.js"></script>
+<script src="papan.js"></script>
+</body>
+</html>
