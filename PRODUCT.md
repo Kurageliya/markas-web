@@ -27,14 +27,14 @@ Not a generic link list or dashboard: it is the owner's own "markas" (headquarte
 ## Operating Context
 
 - Live data in the browser: "Terakhir diperbarui" from one unauthenticated request to `https://api.github.com/users/Kurageliya/repos`; must fail gracefully when rate-limited (60 requests/hour per IP) or offline.
-- Status online: checked per site from the browser (`fetch` with `mode: 'no-cors'` and a timeout). This can only tell "reachable" from "unreachable"; an opaque response hides 404s.
-- Private repos (webStoreage, rijal-silva-lama, WindowsIsland) do not appear in the public API: show the site, hide the repo button, use a stored date.
+- Status online: checked per site from the browser by loading a small image that exists on that site (`cek` in `data.js`), or a CORS request that must return 2xx, with an 8 s timeout. A 404/500 counts as offline.
+- Private repos are not listed on the public page (owner decision, 2026-12-08). `data.js` still supports `privat: true` (no repo button, stored date) if that changes.
 
 ## Capabilities and Constraints
 
 - UI language: casual Indonesian.
-- Sites (verified with curl on 2026-12-08): akai-ito, Kurageliya.github.io (profil), satu-film-lagi, rijal-silva (shows a lock page), mugiwara, aura-decoder, webStoreage (private repo). rijal-silva-lama returned 404 (private repo, old version).
-- Not hosted / not websites: WindowsIsland (Windows widget app, private), tour-de-lombok (Spring Boot), go-sinau (Go API).
+- Sites (verified with curl on 2026-12-08): akai-ito, Kurageliya.github.io (profil), satu-film-lagi, rijal-silva (shows a lock page), mugiwara, aura-decoder.
+- Not hosted / not websites: tour-de-lombok (Spring Boot), go-sinau (Go API).
 
 ## Brand Commitments
 

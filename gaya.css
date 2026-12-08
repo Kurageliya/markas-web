@@ -157,9 +157,6 @@ html{scrollbar-color:var(--tembok-tua) var(--tembok)}
   .laci-isi{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px}
   .jam{width:88px;height:88px}
 }
-@media (min-width:1000px){
-  .laci-isi{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 
 @media (prefers-reduced-motion:reduce){
   .pin,.rel-slot,.plat,.plat-kecil{transition:none}

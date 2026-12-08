@@ -69,28 +69,10 @@ window.MARKAS = {
       foto: "foto/aura-decoder.jpg",
       diperbarui: "2026-08-28",
     },
-    {
-      repo: "webStoreage",
-      nama: "Toko Besi Manager",
-      url: "https://web-storeage.vercel.app/",
-      catatan: "Kasir & gudang toko besi, proyek iseng biar nggak gabut",
-      foto: "foto/web-storeage.jpg",
-      cek: "favicon.svg",
-      privat: true,
-      diperbarui: "2026-08-06",
-    },
   ],
 
-  // Yang nggak punya website (atau sudah tidak online): tampil di laci bawah.
+  // Yang nggak punya website: tampil di laci bawah.
   belakangLayar: [
-    {
-      repo: "WindowsIsland",
-      nama: "WindowsIsland",
-      catatan: "Aplikasi widget buat Windows",
-      jenis: "aplikasi desktop",
-      privat: true,
-      diperbarui: "2026-12-05",
-    },
     {
       repo: "tour-de-lombok",
       nama: "Tour de Lombok",
@@ -104,14 +86,6 @@ window.MARKAS = {
       catatan: "API latihan pakai Go",
       jenis: "API Go",
       diperbarui: "2026-07-30",
-    },
-    {
-      repo: "rijal-silva-lama",
-      nama: "Rijal & Silva (lama)",
-      catatan: "Versi lama scrapbook, sudah pensiun. Penggantinya ada di papan atas",
-      jenis: "sudah tidak online",
-      privat: true,
-      diperbarui: "2026-11-30",
     },
   ],
 };
